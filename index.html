@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyHub – Nền tảng học tập thông minh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --primary: #6366f1; --primary-light: #818cf8; --primary-dark: #4f46e5;
+  --secondary: #ec4899; --accent: #f59e0b;
+  --coin: #f59e0b; --coin-bg: #fef3c7;
+  --success: #10b981; --danger: #ef4444; --warn: #f59e0b;
+  --bg: #0f0f1a; --bg2: #16162a; --bg3: #1e1e35;
+  --surface: #252540; --surface2: #2e2e50;
+  --border: #3a3a5c; --border2: #4a4a6a;
+  --text: #f1f5f9; --text2: #94a3b8; --text3: #64748b;
+  --radius: 14px; --radius-sm: 8px; --radius-lg: 20px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-glow: 0 0 30px rgba(99,102,241,0.2);
+  --sidebar-w: 260px; --sidebar-collapsed: 72px; --header-h: 64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+h1,h2,h3,h4{font-family:'Sora',sans-serif;}
+a{color:inherit;text-decoration:none;}
+button{cursor:pointer;border:none;font-family:inherit;font-size:.875rem;font-weight:600;}
+input,textarea,select{font-family:inherit;font-size:.9rem;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--primary);}
+#app{display:flex;min-height:100vh;}
+.main-content{flex:1;margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;transition:margin-left .3s ease;}
+.main-content.sidebar-collapsed{margin-left:var(--sidebar-collapsed);}
+.page-body{padding:2rem;flex:1;max-width:1400px;width:100%;}
+.top-header{height:var(--header-h);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);}
+.header-left,.header-right{display:flex;align-items:center;gap:1rem;}
+.page-title{font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;}
+.coin-display{display:flex;align-items:center;gap:.5rem;background:var(--coin-bg);color:#92400e;padding:.4rem .85rem;border-radius:50px;font-weight:700;font-size:.9rem;}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#fff;cursor:pointer;flex-shrink:0;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;transition:all .2s;}
+.card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow);}
+.btn{padding:.6rem 1.2rem;border-radius:var(--radius-sm);font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.35);}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(99,102,241,.5);transform:translateY(-1px);}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{background:var(--border);}
+.btn-success{background:linear-gradient(135deg,var(--success),#059669);color:#fff;}
+.btn-danger{background:linear-gradient(135deg,var(--danger),#dc2626);color:#fff;}
+.btn-coin{background:linear-gradient(135deg,var(--coin),#d97706);color:#fff;box-shadow:0 4px 14px rgba(245,158,11,.35);}
+.btn-coin:hover{box-shadow:0 6px 20px rgba(245,158,11,.5);transform:translateY(-1px);}
+.btn-sm{padding:.4rem .8rem;font-size:.8rem;}
+.btn-lg{padding:.8rem 1.6rem;font-size:1rem;}
+.input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:.65rem 1rem;transition:border-color .2s;outline:none;}
+.input:focus{border-color:var(--primary);}
+.input::placeholder{color:var(--text3);}
+.input-group{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem;}
+.input-group label{font-size:.8rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;}
+.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .6rem;border-radius:50px;font-size:.75rem;font-weight:700;}
+.badge-primary{background:rgba(99,102,241,.2);color:var(--primary-light);}
+.badge-success{background:rgba(16,185,129,.2);color:var(--success);}
+.badge-warn{background:rgba(245,158,11,.2);color:var(--coin);}
+.badge-danger{background:rgba(239,68,68,.2);color:var(--danger);}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;width:min(90vw,600px);max-height:90vh;overflow-y:auto;animation:slideUp .3s;box-shadow:var(--shadow),var(--shadow-glow);}
+.modal-wide{width:min(95vw,860px);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+.modal-title{font-family:'Sora',sans-serif;font-size:1.2rem;font-weight:700;}
+.modal-close{background:var(--surface);border:1px solid var(--border);color:var(--text2);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer;}
+.modal-close:hover{color:var(--danger);border-color:var(--danger);}
+.toast-container{position:fixed;top:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem;}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.75rem 1rem;display:flex;align-items:center;gap:.6rem;min-width:280px;max-width:380px;animation:slideInRight .3s;box-shadow:var(--shadow);font-size:.875rem;}
+.toast.success{border-color:var(--success);}
+.toast.error{border-color:var(--danger);}
+.toast.info{border-color:var(--primary);}
+.toast.coin{border-color:var(--coin);}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;display:flex;align-items:center;gap:1rem;}
+.stat-icon{width:48px;height:48px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.stat-content .stat-value{font-family:'Sora',sans-serif;font-size:1.6rem;font-weight:800;line-height:1;}
+.stat-content .stat-label{font-size:.8rem;color:var(--text2);margin-top:.2rem;}
+.progress-bar{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--primary),var(--secondary));transition:width .5s ease;}
+.divider{height:1px;background:var(--border);margin:1.5rem 0;}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--text2);}
+.empty-state .empty-icon{font-size:4rem;margin-bottom:1rem;opacity:.5;}
+.empty-state h3{font-size:1.1rem;margin-bottom:.5rem;color:var(--text);}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+.section-title{font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;}
+.tabs{display:flex;background:var(--bg3);border-radius:var(--radius-sm);padding:4px;margin-bottom:1.5rem;}
+.tab-btn{flex:1;padding:.5rem;border-radius:6px;font-size:.85rem;font-weight:600;color:var(--text2);background:transparent;transition:all .2s;}
+.tab-btn.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.table{width:100%;border-collapse:collapse;}
+.table th{text-align:left;padding:.75rem 1rem;font-size:.75rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);}
+.table td{padding:.85rem 1rem;border-bottom:1px solid var(--border);font-size:.875rem;}
+.table tr:last-child td{border-bottom:none;}
+.table tbody tr:hover{background:var(--surface2);}
+/* Login */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden;}
+.login-page::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(99,102,241,.15) 0%,transparent 70%);top:-200px;right:-200px;}
+.login-page::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(236,72,153,.1) 0%,transparent 70%);bottom:-100px;left:-100px;}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem;width:min(90vw,420px);position:relative;z-index:1;box-shadow:var(--shadow),var(--shadow-glow);}
+.login-logo{text-align:center;margin-bottom:2rem;}
+.login-logo .logo-icon{font-size:3rem;animation:coinFloat 3s ease-in-out infinite;display:inline-block;}
+.login-logo h1{font-size:1.8rem;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.login-logo p{color:var(--text2);font-size:.875rem;margin-top:.25rem;}
+/* Sidebar */
+.sidebar{width:var(--sidebar-w);height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:200;transition:width .3s cubic-bezier(.4,0,.2,1);overflow:hidden;}
+.sidebar.collapsed{width:var(--sidebar-collapsed);}
+.sidebar-logo{padding:1.25rem 1.25rem 1rem;display:flex;align-items:center;gap:.75rem;border-bottom:1px solid var(--border);min-height:64px;flex-shrink:0;}
+.logo-icon-wrap{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;box-shadow:0 4px 12px rgba(99,102,241,.4);}
+.logo-text{overflow:hidden;white-space:nowrap;transition:opacity .2s;}
+.sidebar.collapsed .logo-text{opacity:0;width:0;}
+.logo-text h2{font-family:'Sora',sans-serif;font-size:1rem;font-weight:800;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;}
+.logo-text span{font-size:.7rem;color:var(--text3);}
+.sidebar-user{padding:1rem 1.25rem;display:flex;align-items:center;gap:.75rem;background:var(--surface);margin:.75rem .75rem 0;border-radius:var(--radius-sm);border:1px solid var(--border);flex-shrink:0;cursor:pointer;transition:all .2s;}
+.sidebar-user:hover{border-color:var(--primary);}
+.sidebar-user .avatar{width:34px;height:34px;font-size:.8rem;flex-shrink:0;}
+.user-info{flex:1;overflow:hidden;transition:opacity .2s;}
+.sidebar.collapsed .user-info{opacity:0;width:0;}
+.user-info .user-name{font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-info .user-coins{font-size:.75rem;color:var(--coin);display:flex;align-items:center;gap:.25rem;margin-top:.15rem;}
+.sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:.75rem .75rem 0;}
+.nav-section-label{font-size:.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;padding:.5rem .5rem .25rem;white-space:nowrap;overflow:hidden;transition:opacity .2s;}
+.sidebar.collapsed .nav-section-label{opacity:0;}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.65rem .75rem;border-radius:var(--radius-sm);color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap;margin-bottom:2px;position:relative;}
+.nav-item:hover{background:var(--surface);color:var(--text);}
+.nav-item.active{background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(99,102,241,.1));color:var(--primary-light);border:1px solid rgba(99,102,241,.25);}
+.nav-item .nav-icon{font-size:1.1rem;width:20px;text-align:center;flex-shrink:0;}
+.nav-item .nav-label{font-size:.875rem;font-weight:600;overflow:hidden;transition:opacity .2s,width .2s;}
+.sidebar.collapsed .nav-label{opacity:0;width:0;}
+.nav-item .nav-badge{margin-left:auto;background:var(--primary);color:#fff;font-size:.65rem;font-weight:700;padding:.1rem .4rem;border-radius:50px;transition:opacity .2s;}
+.sidebar.collapsed .nav-badge{opacity:0;}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--primary-light);border-radius:0 3px 3px 0;}
+.sidebar-bottom{padding:.75rem;border-top:1px solid var(--border);flex-shrink:0;}
+.sidebar-toggle{width:100%;display:flex;align-items:center;justify-content:center;padding:.6rem;border-radius:var(--radius-sm);background:var(--surface);color:var(--text2);border:1px solid var(--border);transition:all .2s;font-size:1rem;cursor:pointer;}
+.sidebar-toggle:hover{color:var(--text);border-color:var(--border2);}
+/* Quiz */
+.quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.quiz-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--secondary));}
+.quiz-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 8px 24px rgba(99,102,241,.2);}
+.quiz-title{font-weight:700;font-size:1rem;margin-bottom:.5rem;}
+.quiz-meta{font-size:.8rem;color:var(--text2);display:flex;gap:1rem;flex-wrap:wrap;}
+.answer-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin:1.5rem 0;}
+.answer-btn{padding:1.2rem 1rem;border-radius:var(--radius);border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.95rem;font-weight:600;text-align:left;transition:all .15s;cursor:pointer;display:flex;align-items:center;gap:.75rem;}
+.answer-btn:hover:not(:disabled){border-color:var(--primary);background:rgba(99,102,241,.1);}
+.answer-btn.selected{border-color:var(--primary);background:rgba(99,102,241,.2);}
+.answer-btn.correct{border-color:var(--success);background:rgba(16,185,129,.2);color:var(--success);}
+.answer-btn.wrong{border-color:var(--danger);background:rgba(239,68,68,.15);color:var(--danger);}
+.answer-letter{width:28px;height:28px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0;}
+/* Notes */
+.note-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;cursor:pointer;transition:all .2s;position:relative;}
+.note-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow);}
+.note-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem;}
+.note-title{font-weight:700;font-size:.95rem;}
+.note-preview{font-size:.8rem;color:var(--text2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.note-date{font-size:.75rem;color:var(--text3);margin-top:.75rem;}
+/* Reward Cards */
+.reward-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .3s;position:relative;}
+.reward-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--coin),#f97316);}
+.reward-card:hover{border-color:var(--coin);box-shadow:0 8px 30px rgba(245,158,11,.2);transform:translateY(-3px);}
+.reward-img{width:100%;height:160px;object-fit:cover;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+.reward-img img{width:100%;height:100%;object-fit:cover;}
+.reward-img-placeholder{width:100%;height:160px;background:linear-gradient(135deg,var(--bg3),var(--surface2));display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+.reward-body{padding:1rem;}
+.reward-name{font-weight:700;font-size:.95rem;margin-bottom:.35rem;}
+.reward-desc{font-size:.78rem;color:var(--text2);margin-bottom:.75rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.reward-price{display:inline-flex;align-items:center;gap:.3rem;background:var(--coin-bg);color:#92400e;padding:.3rem .75rem;border-radius:50px;font-weight:800;font-size:.85rem;margin-bottom:.5rem;}
+.reward-stock{font-size:.72rem;color:var(--text3);margin-bottom:.65rem;}
+/* Image upload */
+.img-upload-zone{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:1.5rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3);position:relative;}
+.img-upload-zone:hover{border-color:var(--primary);background:rgba(99,102,241,.05);}
+.img-upload-zone.has-img{padding:0;border:none;border-radius:var(--radius-sm);overflow:hidden;}
+.img-upload-zone.has-img img{width:100%;max-height:200px;object-fit:cover;display:block;}
+.img-upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.img-upload-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s;}
+.img-upload-zone:hover .img-upload-overlay{opacity:1;}
+/* Leaderboard */
+.leaderboard-item{display:flex;align-items:center;gap:1rem;padding:.85rem 1rem;border-radius:var(--radius-sm);transition:background .15s;}
+.leaderboard-item:hover{background:var(--surface2);}
+.leaderboard-item.top-1{background:linear-gradient(90deg,rgba(245,158,11,.1),transparent);}
+.leaderboard-item.top-2{background:linear-gradient(90deg,rgba(148,163,184,.1),transparent);}
+.leaderboard-item.top-3{background:linear-gradient(90deg,rgba(180,83,9,.1),transparent);}
+.rank-num{width:28px;text-align:center;font-weight:800;font-size:.9rem;color:var(--text3);flex-shrink:0;}
+.rank-num.top-1{color:#f59e0b;}.rank-num.top-2{color:#94a3b8;}.rank-num.top-3{color:#b45309;}
+/* Admin */
+.admin-panel-header{background:linear-gradient(135deg,var(--primary-dark),#312e81);border-radius:var(--radius);padding:1.5rem 2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;border:1px solid rgba(99,102,241,.3);}
+.admin-badge{background:rgba(239,68,68,.2);color:var(--danger);border:1px solid rgba(239,68,68,.3);padding:.25rem .6rem;border-radius:50px;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;}
+.user-row{display:flex;align-items:center;gap:1rem;padding:.85rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);margin-bottom:.5rem;transition:all .15s;}
+.user-row:hover{border-color:var(--border2);}
+.coin-earn-anim{position:fixed;pointer-events:none;font-size:1.5rem;font-weight:800;color:var(--coin);z-index:9999;animation:coinEarnUp 1.5s ease-out forwards;}
+.streak-bar{display:flex;gap:.4rem;flex-wrap:wrap;}
+.streak-day{width:32px;height:32px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--text3);font-weight:700;transition:all .2s;}
+.streak-day.done{background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-color:var(--primary);color:#fff;}
+.streak-day.today{border-color:var(--coin);color:var(--coin);animation:pulse 2s infinite;}
+.result-circle{width:140px;height:140px;border-radius:50%;background:conic-gradient(var(--primary) var(--pct),var(--bg3) 0);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;position:relative;}
+.result-circle::after{content:'';position:absolute;width:110px;height:110px;border-radius:50%;background:var(--bg2);}
+.result-score{position:relative;z-index:1;font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;}
+.flashcard{perspective:1000px;width:100%;max-width:600px;height:300px;margin:0 auto;cursor:pointer;}
+.flashcard-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1);}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg);}
+.flashcard-front,.flashcard-back{position:absolute;inset:0;border-radius:var(--radius-lg);padding:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.flashcard-front{background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid var(--border);}
+.flashcard-back{background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(236,72,153,.1));border:1px solid rgba(99,102,241,.3);transform:rotateY(180deg);}
+.flashcard-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:1rem;}
+.flashcard-content{font-size:1.4rem;font-weight:700;line-height:1.4;}
+.tag{display:inline-flex;align-items:center;gap:.25rem;padding:.15rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:50px;font-size:.7rem;font-weight:600;color:var(--text2);}
+.search-wrap{position:relative;}
+.search-wrap .search-icon{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:var(--text3);font-size:.9rem;pointer-events:none;}
+.search-wrap .input{padding-left:2.2rem;}
+/* Admin reward edit card */
+.admin-reward-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .2s;position:relative;}
+.admin-reward-card:hover{border-color:var(--border2);}
+.admin-reward-card .reward-img-area{width:100%;height:140px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden;}
+.admin-reward-card .reward-img-area img{width:100%;height:100%;object-fit:cover;}
+.admin-reward-card .card-body{padding:1rem;}
+.inactive-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--text2);letter-spacing:.05em;}
+/* Flashcard admin */
+.fc-admin-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;cursor:pointer;transition:all .2s;}
+.fc-admin-card:hover{border-color:var(--primary);transform:translateY(-2px);}
+.fc-set-tag{display:inline-flex;align-items:center;gap:.3rem;background:rgba(99,102,241,.15);color:var(--primary-light);padding:.2rem .6rem;border-radius:50px;font-size:.72rem;font-weight:700;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes coinFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-8px) rotate(10deg)}}
+@keyframes coinEarnUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.3)}}
+@media(max-width:768px){.main-content{margin-left:0!important}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.page-body{padding:1rem}}
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ===== STORE =====
+const DB_KEY='studyhub_db_v2';
+const CURRENCY='StudyCoin';
+const COIN_SYMBOL='🪙';
+const DEFAULT_ADMIN={id:'admin_001',username:'admin',password:'admin123',displayName:'Admin',role:'admin',coins:99999,xp:0,streak:0,lastStudyDate:null,joinDate:new Date().toISOString(),studyMinutes:0,quizzesDone:0,noteCount:0,redemptions:[]};
+const DEFAULT_USER={id:'user_demo',username:'demo',password:'demo123',displayName:'Học Sinh Demo',role:'user',coins:150,xp:320,streak:5,lastStudyDate:new Date().toDateString(),joinDate:new Date().toISOString(),studyMinutes:240,quizzesDone:12,noteCount:3,redemptions:[]};
+
+const DEFAULT_REWARDS=[
+  {id:'r1',name:'Bút bi cao cấp',description:'Bút bi Pilot G2 xịn, viết mượt cực kỳ',icon:'✏️',image:'',price:50,stock:20,category:'stationery',active:true},
+  {id:'r2',name:'Sổ tay học tập',description:'Sổ tay 200 trang, bìa cứng premium',icon:'📓',image:'',price:80,stock:15,category:'stationery',active:true},
+  {id:'r3',name:'Thẻ Nạp Game 10k',description:'Thẻ nạp game online mệnh giá 10.000đ',icon:'🎮',image:'',price:120,stock:10,category:'digital',active:true},
+  {id:'r4',name:'Voucher Grab 20k',description:'Voucher Grab Eat/Food trị giá 20.000đ',icon:'🛵',image:'',price:200,stock:8,category:'voucher',active:true},
+  {id:'r5',name:'Huy hiệu Học Bá',description:'Huy hiệu danh hiệu "Học Bá" hiển thị trên profile',icon:'🏆',image:'',price:300,stock:100,category:'badge',active:true},
+  {id:'r6',name:'Avatar Frame VIP',description:'Khung avatar đặc biệt VIP cho profile',icon:'👑',image:'',price:150,stock:50,category:'cosmetic',active:true},
+  {id:'r7',name:'Thẻ Cào 20k Viettel',description:'Thẻ cào Viettel mệnh giá 20.000đ',icon:'📱',image:'',price:250,stock:5,category:'digital',active:true},
+  {id:'r8',name:'Một tuần Premium',description:'Mở khóa tính năng Premium trong 7 ngày',icon:'⭐',image:'',price:500,stock:999,category:'premium',active:true}
+];
+
+const DEFAULT_NOTES=[
+  {id:'n1',userId:'user_demo',title:'Công thức Toán lớp 12',content:'Đạo hàm cơ bản:\n- (x^n)\' = n*x^(n-1)\n- (sin x)\' = cos x\n- (cos x)\' = -sin x\n- (e^x)\' = e^x\n- (ln x)\' = 1/x\n\nTích phân cơ bản:\n∫x^n dx = x^(n+1)/(n+1) + C',tags:['toán','công thức'],createdAt:new Date(Date.now()-86400000*3).toISOString(),updatedAt:new Date(Date.now()-86400000*1).toISOString()},
+  {id:'n2',userId:'user_demo',title:'Từ vựng Tiếng Anh',content:'Essential vocabulary:\n- Diligent: chăm chỉ\n- Perseverance: sự kiên trì\n- Achievement: thành tựu\n- Concentration: sự tập trung\n- Motivation: động lực',tags:['tiếng anh','từ vựng'],createdAt:new Date(Date.now()-86400000*2).toISOString(),updatedAt:new Date(Date.now()-86400000*2).toISOString()}
+];
+
+const DEFAULT_QUIZZES=[
+  {id:'q1',userId:'user_demo',title:'Trắc nghiệm Toán cơ bản',subject:'Toán',timeLimit:15,questions:[{question:'Đạo hàm của hàm số f(x) = x² là gì?',answers:['2x','x','2','x²'],correct:0},{question:'Giá trị của sin(90°) là bao nhiêu?',answers:['0','1','-1','0.5'],correct:1},{question:'∫x dx = ?',answers:['x²','x²/2 + C','2x','x/2'],correct:1}],playCount:5,bestScore:3,createdAt:new Date(Date.now()-86400000*5).toISOString()},
+  {id:'q2',userId:'user_demo',title:'Tiếng Anh – Từ vựng',subject:'Tiếng Anh',timeLimit:10,questions:[{question:'"Perseverance" có nghĩa là gì?',answers:['Thông minh','Sự kiên trì','Chăm chỉ','Thành công'],correct:1},{question:'"Achievement" nghĩa là?',answers:['Khó khăn','Giải pháp','Thành tựu','Mục tiêu'],correct:2}],playCount:3,bestScore:2,createdAt:new Date(Date.now()-86400000*2).toISOString()}
+];
+
+// Flashcard sets (admin-created or user-created)
+const DEFAULT_FLASHCARD_SETS=[
+  {id:'fs1',userId:'user_demo',title:'Từ vựng Tiếng Anh cơ bản',subject:'Tiếng Anh',cards:[{front:'Apple',back:'Quả táo'},{front:'Book',back:'Quyển sách'},{front:'Water',back:'Nước'},{front:'School',back:'Trường học'},{front:'Friend',back:'Bạn bè'}],createdAt:new Date(Date.now()-86400000*4).toISOString()},
+  {id:'fs2',userId:'admin_001',title:'Công thức Vật Lý',subject:'Vật Lý',cards:[{front:'F = ma',back:'Định luật 2 Newton: Lực = Khối lượng × Gia tốc'},{front:'E = mc²',back:'Năng lượng = Khối lượng × c bình phương'},{front:'v = s/t',back:'Vận tốc = Quãng đường / Thời gian'}],createdAt:new Date(Date.now()-86400000*2).toISOString()}
+];
+
+const DEFAULT_TRANSACTIONS=[
+  {id:'tx1',userId:'user_demo',type:'earn',amount:50,reason:'Hoàn thành quiz Toán',date:new Date(Date.now()-86400000*2).toISOString()},
+  {id:'tx2',userId:'user_demo',type:'earn',amount:30,reason:'Học liên tục 7 ngày',date:new Date(Date.now()-86400000*1).toISOString()},
+  {id:'tx3',userId:'user_demo',type:'spend',amount:80,reason:'Đổi Sổ tay học tập',date:new Date(Date.now()-3600000*5).toISOString()}
+];
+
+class Store{
+  constructor(){this._init();}
+  _init(){
+    const e=localStorage.getItem(DB_KEY);
+    if(!e){
+      const db={users:[DEFAULT_ADMIN,DEFAULT_USER],rewards:DEFAULT_REWARDS,notes:DEFAULT_NOTES,quizzes:DEFAULT_QUIZZES,flashcardSets:DEFAULT_FLASHCARD_SETS,transactions:DEFAULT_TRANSACTIONS,redemptions:[],settings:{appName:'StudyHub',currencyName:CURRENCY}};
+      this._save(db);
+    } else {
+      // Migrate: ensure flashcardSets exists
+      const db=this._load();
+      let changed=false;
+      if(!db.flashcardSets){db.flashcardSets=DEFAULT_FLASHCARD_SETS;changed=true;}
+      // Migrate rewards to have image field
+      if(db.rewards){db.rewards=db.rewards.map(r=>({...r,image:r.image||''}));changed=true;}
+      if(changed)this._save(db);
+    }
+  }
+  _load(){try{return JSON.parse(localStorage.getItem(DB_KEY))||{};}catch{return{};}}
+  _save(db){localStorage.setItem(DB_KEY,JSON.stringify(db));}
+
+  getUsers(){return this._load().users||[];}
+  getUserById(id){return this.getUsers().find(u=>u.id===id);}
+  login(u,p){return this.getUsers().find(x=>x.username===u&&x.password===p)||null;}
+  register(username,password,displayName){
+    const db=this._load();
+    if(db.users.find(u=>u.username===username))return{error:'Tên đăng nhập đã tồn tại'};
+    const nu={id:'user_'+Date.now(),username,password,displayName:displayName||username,role:'user',coins:20,xp:0,streak:0,lastStudyDate:null,joinDate:new Date().toISOString(),studyMinutes:0,quizzesDone:0,noteCount:0,redemptions:[]};
+    db.users.push(nu);this._save(db);
+    this.addTransaction(nu.id,'earn',20,'Thưởng chào mừng đăng ký');
+    return{user:nu};
+  }
+  updateUser(userId,updates){const db=this._load();db.users=db.users.map(u=>u.id===userId?{...u,...updates}:u);this._save(db);return db.users.find(u=>u.id===userId);}
+  updateUserCoins(userId,delta){const user=this.getUserById(userId);if(!user)return null;const nc=Math.max(0,(user.coins||0)+delta);return this.updateUser(userId,{coins:nc});}
+  updateStreak(userId){const user=this.getUserById(userId);if(!user)return;const today=new Date().toDateString();if(user.lastStudyDate===today)return;const yesterday=new Date(Date.now()-86400000).toDateString();const ns=user.lastStudyDate===yesterday?(user.streak||0)+1:1;this.updateUser(userId,{streak:ns,lastStudyDate:today});if(ns%7===0){this.updateUserCoins(userId,30);this.addTransaction(userId,'earn',30,`Streak ${ns} ngày!`);}return ns;}
+  deleteUser(userId){const db=this._load();db.users=db.users.filter(u=>u.id!==userId);this._save(db);}
+
+  getNotes(userId){return(this._load().notes||[]).filter(n=>n.userId===userId);}
+  getAllNotes(){return this._load().notes||[];}
+  saveNote(userId,note){
+    const db=this._load();if(!db.notes)db.notes=[];
+    if(note.id){db.notes=db.notes.map(n=>n.id===note.id?{...n,...note,updatedAt:new Date().toISOString()}:n);}
+    else{const nn={...note,id:'n_'+Date.now(),userId,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};db.notes.push(nn);this._save(db);this.updateUserCoins(userId,10);this.addTransaction(userId,'earn',10,'Tạo ghi chú mới');return nn;}
+    this._save(db);return db.notes.find(n=>n.id===note.id);
+  }
+  deleteNote(noteId){const db=this._load();db.notes=(db.notes||[]).filter(n=>n.id!==noteId);this._save(db);}
+
+  getQuizzes(userId){return(this._load().quizzes||[]).filter(q=>q.userId===userId);}
+  getAllQuizzes(){return this._load().quizzes||[];}
+  saveQuiz(userId,quiz){
+    const db=this._load();if(!db.quizzes)db.quizzes=[];
+    if(quiz.id){db.quizzes=db.quizzes.map(q=>q.id===quiz.id?{...q,...quiz}:q);}
+    else{const nq={...quiz,id:'qz_'+Date.now(),userId,playCount:0,bestScore:0,createdAt:new Date().toISOString()};db.quizzes.push(nq);this._save(db);if(userId!=='admin_001'){this.updateUserCoins(userId,15);this.addTransaction(userId,'earn',15,'Tạo quiz mới');}return nq;}
+    this._save(db);return db.quizzes.find(q=>q.id===quiz.id);
+  }
+  recordQuizResult(userId,quizId,score,total){
+    const db=this._load();const quiz=(db.quizzes||[]).find(q=>q.id===quizId);
+    if(quiz){quiz.playCount=(quiz.playCount||0)+1;if(score>(quiz.bestScore||0))quiz.bestScore=score;db.quizzes=db.quizzes.map(q=>q.id===quizId?quiz:q);}
+    this._save(db);
+    const pct=total>0?(score/total):0;const coins=Math.round(pct*30);
+    if(coins>0){this.updateUserCoins(userId,coins);this.addTransaction(userId,'earn',coins,`Hoàn thành quiz (${score}/${total})`);}
+    const user=this.getUserById(userId);
+    this.updateUser(userId,{quizzesDone:(user.quizzesDone||0)+1,xp:(user.xp||0)+Math.round(pct*50)});
+    this.updateStreak(userId);
+  }
+  deleteQuiz(quizId){const db=this._load();db.quizzes=(db.quizzes||[]).filter(q=>q.id!==quizId);this._save(db);}
+
+  // Flashcard sets
+  getFlashcardSets(userId){return(this._load().flashcardSets||[]).filter(f=>f.userId===userId);}
+  getAllFlashcardSets(){return this._load().flashcardSets||[];}
+  saveFlashcardSet(userId,set){
+    const db=this._load();if(!db.flashcardSets)db.flashcardSets=[];
+    if(set.id){db.flashcardSets=db.flashcardSets.map(f=>f.id===set.id?{...f,...set,updatedAt:new Date().toISOString()}:f);}
+    else{const nf={...set,id:'fs_'+Date.now(),userId,createdAt:new Date().toISOString()};db.flashcardSets.push(nf);this._save(db);if(userId!=='admin_001'){this.updateUserCoins(userId,10);this.addTransaction(userId,'earn',10,'Tạo bộ flashcard mới');}return nf;}
+    this._save(db);return db.flashcardSets.find(f=>f.id===set.id);
+  }
+  deleteFlashcardSet(setId){const db=this._load();db.flashcardSets=(db.flashcardSets||[]).filter(f=>f.id!==setId);this._save(db);}
+
+  getRewards(){return this._load().rewards||[];}
+  getActiveRewards(){return this.getRewards().filter(r=>r.active&&r.stock>0);}
+  saveReward(reward){
+    const db=this._load();if(!db.rewards)db.rewards=[];
+    if(reward.id){db.rewards=db.rewards.map(r=>r.id===reward.id?{...r,...reward}:r);}
+    else{db.rewards.push({...reward,id:'r_'+Date.now(),image:reward.image||''});}
+    this._save(db);
+  }
+  deleteReward(rewardId){const db=this._load();db.rewards=(db.rewards||[]).filter(r=>r.id!==rewardId);this._save(db);}
+  redeemReward(userId,rewardId){
+    const db=this._load();const user=db.users.find(u=>u.id===userId);const reward=(db.rewards||[]).find(r=>r.id===rewardId);
+    if(!user||!reward)return{error:'Không tìm thấy'};
+    if(!reward.active)return{error:'Phần thưởng không khả dụng'};
+    if(reward.stock<=0)return{error:'Hết hàng'};
+    if(user.coins<reward.price)return{error:`Không đủ ${CURRENCY}. Cần thêm ${reward.price-user.coins} coin`};
+    user.coins-=reward.price;reward.stock-=1;
+    const redemption={id:'redeem_'+Date.now(),userId,rewardId,rewardName:reward.name,rewardIcon:reward.icon,rewardImage:reward.image||'',price:reward.price,status:'pending',date:new Date().toISOString()};
+    if(!db.redemptions)db.redemptions=[];db.redemptions.push(redemption);
+    db.users=db.users.map(u=>u.id===userId?user:u);db.rewards=db.rewards.map(r=>r.id===rewardId?reward:r);
+    this._save(db);this.addTransaction(userId,'spend',reward.price,`Đổi ${reward.name}`);
+    return{success:true,redemption};
+  }
+  getRedemptions(userId){const db=this._load();const r=db.redemptions||[];return userId?r.filter(x=>x.userId===userId):r;}
+  updateRedemption(id,status){const db=this._load();db.redemptions=(db.redemptions||[]).map(r=>r.id===id?{...r,status}:r);this._save(db);}
+
+  addTransaction(userId,type,amount,reason){const db=this._load();if(!db.transactions)db.transactions=[];db.transactions.push({id:'tx_'+Date.now()+Math.random(),userId,type,amount,reason,date:new Date().toISOString()});this._save(db);}
+  getTransactions(userId){const db=this._load();const t=db.transactions||[];return userId?t.filter(x=>x.userId===userId).reverse():t.reverse();}
+  getLeaderboard(){return this.getUsers().filter(u=>u.role!=='admin').map(u=>({id:u.id,displayName:u.displayName,coins:u.coins,xp:u.xp,streak:u.streak,quizzesDone:u.quizzesDone})).sort((a,b)=>b.xp-a.xp);}
+  getAdminStats(){const users=this.getUsers();const quizzes=this.getAllQuizzes();const notes=this.getAllNotes();const redemptions=this.getRedemptions();const fsets=this.getAllFlashcardSets();return{totalUsers:users.filter(u=>u.role!=='admin').length,totalQuizzes:quizzes.length,totalNotes:notes.length,totalFlashcardSets:fsets.length,totalRedemptions:redemptions.length,pendingRedemptions:redemptions.filter(r=>r.status==='pending').length,totalCoinsCirculating:users.filter(u=>u.role!=='admin').reduce((s,u)=>s+(u.coins||0),0)};}
+}
+
+const store = new Store();
+
+// ===== APP STATE =====
+let currentUser = null;
+let currentPage = 'dashboard';
+let sidebarCollapsed = false;
+let quizState = null;
+let fcSetIndex = 0;
+let fcCardIndex = 0;
+let currentFcSets = [];
+
+// ===== UTILS =====
+function showToast(msg,type='info',icon='ℹ️'){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${icon}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';setTimeout(()=>t.remove(),300);},3000);
+}
+
+function fmtDate(iso){try{return new Date(iso).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});}catch{return '';}}
+function initials(name){return(name||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();}
+function navigate(page){currentPage=page;quizState=null;renderApp();}
+function openModal(html,wide=false){
+  closeModal();
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.id='modalOverlay';
+  overlay.innerHTML=`<div class="modal${wide?' modal-wide':''}">${html}</div>`;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal();});
+  document.body.appendChild(overlay);
+}
+function closeModal(){const m=document.getElementById('modalOverlay');if(m)m.remove();}
+
+// Image to base64
+function fileToBase64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>res(e.target.result);
+    r.onerror=rej;
+    r.readAsDataURL(file);
+  });
+}
+
+// ===== RENDER ENGINE =====
+function renderApp(){
+  const app=document.getElementById('app');
+  if(!currentUser){app.innerHTML=renderLogin();bindLogin();return;}
+  app.innerHTML=renderShell();
+  renderPage();
+  bindSidebar();
+}
+
+function renderShell(){
+  const user=store.getUserById(currentUser.id)||currentUser;
+  const navItems=getNavItems();
+  const collapsed=sidebarCollapsed?'collapsed':'';
+  const mainClass=sidebarCollapsed?'sidebar-collapsed':'';
+  return `
+<aside class="sidebar ${collapsed}" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-wrap">📚</div>
+    <div class="logo-text"><h2>StudyHub</h2><span>Nền tảng học thông minh</span></div>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">${initials(user.displayName)}</div>
+    <div class="user-info">
+      <div class="user-name">${user.displayName}</div>
+      <div class="user-coins">🪙 ${user.coins} coins</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    ${navItems.map(section=>`
+      <div class="nav-section-label">${section.label}</div>
+      ${section.items.map(item=>`
+        <div class="nav-item ${currentPage===item.id?'active':''}" data-page="${item.id}">
+          <span class="nav-icon">${item.icon}</span>
+          <span class="nav-label">${item.name}</span>
+          ${item.badge?`<span class="nav-badge">${item.badge}</span>`:''}
+        </div>
+      `).join('')}
+    `).join('')}
+  </nav>
+  <div class="sidebar-bottom">
+    <button class="sidebar-toggle" id="sidebarToggle">${sidebarCollapsed?'→':'←'}</button>
+  </div>
+</aside>
+<div class="main-content ${mainClass}" id="mainContent">
+  <header class="top-header">
+    <div class="header-left"><span class="page-title">${getPageTitle()}</span></div>
+    <div class="header-right">
+      <div class="coin-display">🪙 <span id="headerCoins">${user.coins}</span></div>
+      <div class="avatar" id="avatarBtn">${initials(user.displayName)}</div>
+      <button class="btn btn-secondary btn-sm" id="logoutBtn">Đăng xuất</button>
+    </div>
+  </header>
+  <div class="page-body" id="pageBody"></div>
+</div>`;
+}
+
+function getNavItems(){
+  const user=store.getUserById(currentUser.id)||currentUser;
+  const pendingRedemptions=store.getRedemptions().filter(r=>r.status==='pending').length;
+  const base=[
+    {label:'Học tập',items:[
+      {id:'dashboard',icon:'🏠',name:'Tổng quan'},
+      {id:'quiz',icon:'📝',name:'Quiz'},
+      {id:'notes',icon:'📒',name:'Ghi chú'},
+      {id:'flashcards',icon:'🃏',name:'Flashcard'},
+    ]},
+    {label:'Cộng đồng',items:[
+      {id:'leaderboard',icon:'🏆',name:'Bảng xếp hạng'},
+      {id:'shop',icon:'🛍️',name:'Cửa hàng'},
+      {id:'history',icon:'📋',name:'Lịch sử'},
+    ]},
+  ];
+  if(user.role==='admin'){
+    base.push({label:'Quản trị',items:[
+      {id:'admin',icon:'⚙️',name:'Bảng điều khiển',badge:pendingRedemptions>0?pendingRedemptions:null},
+      {id:'admin-users',icon:'👥',name:'Người dùng'},
+      {id:'admin-rewards',icon:'🎁',name:'Phần thưởng'},
+      {id:'admin-quiz',icon:'📝',name:'Tạo Quiz'},
+      {id:'admin-flashcards',icon:'🃏',name:'Tạo Flashcard'},
+    ]});
+  }
+  return base;
+}
+
+function getPageTitle(){
+  const titles={dashboard:'Tổng quan',quiz:'Quiz',notes:'Ghi chú',flashcards:'Flashcard',leaderboard:'Bảng xếp hạng',shop:'Cửa hàng',history:'Lịch sử coin',admin:'Quản trị','admin-users':'Quản lý người dùng','admin-rewards':'Quản lý phần thưởng','admin-quiz':'Tạo & Quản lý Quiz','admin-flashcards':'Tạo & Quản lý Flashcard'};
+  return titles[currentPage]||currentPage;
+}
+
+function renderPage(){
+  const body=document.getElementById('pageBody');
+  const pages={
+    dashboard:renderDashboard,quiz:renderQuiz,notes:renderNotes,
+    flashcards:renderFlashcards,leaderboard:renderLeaderboard,
+    shop:renderShop,history:renderHistory,
+    admin:renderAdmin,'admin-users':renderAdminUsers,
+    'admin-rewards':renderAdminRewards,
+    'admin-quiz':renderAdminQuiz,
+    'admin-flashcards':renderAdminFlashcards
+  };
+  body.innerHTML=(pages[currentPage]||renderDashboard)();
+  bindPageEvents();
+}
+
+// ===== LOGIN =====
+function renderLogin(){
+  return `<div class="login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">📚</div>
+      <h1>StudyHub</h1>
+      <p>Học thông minh – Nhận phần thưởng xứng đáng</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabLogin">Đăng nhập</button>
+      <button class="tab-btn" id="tabRegister">Đăng ký</button>
+    </div>
+    <div id="loginForm">
+      <div class="input-group"><label>Tên đăng nhập</label><input class="input" id="loginUsername" placeholder="Nhập tên đăng nhập" autocomplete="username"/></div>
+      <div class="input-group"><label>Mật khẩu</label><input class="input" type="password" id="loginPassword" placeholder="Nhập mật khẩu" autocomplete="current-password"/></div>
+      <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" id="loginBtn">🚀 Đăng nhập</button>
+      <p style="font-size:.8rem;color:var(--text3);text-align:center;margin-top:1rem">Demo: admin/admin123 hoặc demo/demo123</p>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="input-group"><label>Tên hiển thị</label><input class="input" id="regName" placeholder="Tên của bạn"/></div>
+      <div class="input-group"><label>Tên đăng nhập</label><input class="input" id="regUsername" placeholder="username"/></div>
+      <div class="input-group"><label>Mật khẩu</label><input class="input" type="password" id="regPassword" placeholder="Mật khẩu"/></div>
+      <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" id="registerBtn">✨ Tạo tài khoản</button>
+    </div>
+  </div>
+</div>`;
+}
+
+function bindLogin(){
+  const tLogin=document.getElementById('tabLogin');
+  const tReg=document.getElementById('tabRegister');
+  const fLogin=document.getElementById('loginForm');
+  const fReg=document.getElementById('registerForm');
+  tLogin.onclick=()=>{tLogin.classList.add('active');tReg.classList.remove('active');fLogin.style.display='';fReg.style.display='none';};
+  tReg.onclick=()=>{tReg.classList.add('active');tLogin.classList.remove('active');fReg.style.display='';fLogin.style.display='none';};
+  document.getElementById('loginBtn').onclick=()=>{
+    const u=document.getElementById('loginUsername').value.trim();
+    const p=document.getElementById('loginPassword').value;
+    const user=store.login(u,p);
+    if(user){currentUser=user;store.updateStreak(user.id);navigate('dashboard');}
+    else showToast('Sai tên đăng nhập hoặc mật khẩu','error','❌');
+  };
+  document.getElementById('registerBtn').onclick=()=>{
+    const name=document.getElementById('regName').value.trim();
+    const u=document.getElementById('regUsername').value.trim();
+    const p=document.getElementById('regPassword').value;
+    if(!u||!p)return showToast('Vui lòng điền đầy đủ','error','❌');
+    const res=store.register(u,p,name);
+    if(res.error)return showToast(res.error,'error','❌');
+    currentUser=res.user;navigate('dashboard');showToast('Chào mừng bạn! +20 🪙','coin','🎉');
+  };
+  ['loginUsername','loginPassword'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('loginBtn').click();});});
+}
+
+function bindSidebar(){
+  document.querySelectorAll('.nav-item[data-page]').forEach(el=>{el.onclick=()=>navigate(el.dataset.page);});
+  document.getElementById('sidebarToggle').onclick=()=>{
+    sidebarCollapsed=!sidebarCollapsed;
+    document.getElementById('sidebar').classList.toggle('collapsed',sidebarCollapsed);
+    document.getElementById('mainContent').classList.toggle('sidebar-collapsed',sidebarCollapsed);
+    document.getElementById('sidebarToggle').textContent=sidebarCollapsed?'→':'←';
+  };
+  document.getElementById('logoutBtn').onclick=()=>{currentUser=null;currentPage='dashboard';renderApp();};
+  document.getElementById('avatarBtn').onclick=()=>navigate('history');
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const user=store.getUserById(currentUser.id)||currentUser;
+  const quizzes=store.getQuizzes(user.id);
+  const notes=store.getNotes(user.id);
+  const lv=Math.floor((user.xp||0)/100)+1;
+  const xpPct=Math.min(100,((user.xp||0)%100));
+  const days=['T2','T3','T4','T5','T6','T7','CN'];
+  const streak=user.streak||0;
+  const transactions=store.getTransactions(user.id).slice(0,5);
+  const lb=store.getLeaderboard();
+  const rank=lb.findIndex(u=>u.id===user.id)+1;
+  return `
+<div class="grid-4" style="margin-bottom:1.5rem">
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(99,102,241,.15)">🪙</div><div class="stat-content"><div class="stat-value">${user.coins}</div><div class="stat-label">StudyCoin</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.15)">🔥</div><div class="stat-content"><div class="stat-value">${streak}</div><div class="stat-label">Streak (ngày)</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(245,158,11,.15)">⭐</div><div class="stat-content"><div class="stat-value">${user.xp||0}</div><div class="stat-label">Điểm XP</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(236,72,153,.15)">🏆</div><div class="stat-content"><div class="stat-value">${rank||'—'}</div><div class="stat-label">Xếp hạng</div></div></div>
+</div>
+<div class="grid-2" style="margin-bottom:1.5rem">
+  <div class="card">
+    <div class="section-header"><div class="section-title">Cấp độ & XP</div><span class="badge badge-primary">Lv.${lv}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--text2);margin-bottom:.5rem"><span>${user.xp||0} XP</span><span>Còn ${lv*100-(user.xp||0)%100} XP → Lv.${lv+1}</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${xpPct}%"></div></div>
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:.9rem;margin-bottom:.75rem">Streak học tập</div>
+    <div class="streak-bar">${days.map((d,i)=>`<div class="streak-day ${i<streak?'done':i===streak?'today':''}">${d}</div>`).join('')}</div>
+  </div>
+  <div class="card">
+    <div class="section-header"><div class="section-title">Hoạt động gần đây</div></div>
+    ${transactions.length===0?`<div style="color:var(--text2);font-size:.85rem">Chưa có hoạt động nào</div>`:''}
+    ${transactions.map(t=>`
+      <div style="display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:1.1rem">${t.type==='earn'?'📈':'📉'}</span>
+        <div style="flex:1"><div style="font-size:.85rem;font-weight:600">${t.reason}</div><div style="font-size:.75rem;color:var(--text3)">${fmtDate(t.date)}</div></div>
+        <span style="font-weight:700;color:${t.type==='earn'?'var(--success)':'var(--danger)'}">${t.type==='earn'?'+':'-'}${t.amount} 🪙</span>
+      </div>`).join('')}
+  </div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="section-header"><div class="section-title">Quiz của tôi</div><button class="btn btn-primary btn-sm" onclick="navigate('quiz')">Xem tất cả</button></div>
+    ${quizzes.slice(0,3).map(q=>`
+      <div class="quiz-card" style="margin-bottom:.75rem" onclick="startQuiz('${q.id}')">
+        <div class="quiz-title">${q.title}</div>
+        <div class="quiz-meta"><span>📚 ${q.subject}</span><span>❓ ${q.questions.length} câu</span><span>▶ ${q.playCount} lần</span></div>
+      </div>`).join('')}
+    ${quizzes.length===0?`<div class="empty-state" style="padding:2rem"><div class="empty-icon">📝</div><p>Chưa có quiz nào</p></div>`:''}
+  </div>
+  <div class="card">
+    <div class="section-header"><div class="section-title">Ghi chú gần đây</div><button class="btn btn-primary btn-sm" onclick="navigate('notes')">Xem tất cả</button></div>
+    ${notes.slice(0,3).map(n=>`
+      <div class="note-card" style="margin-bottom:.75rem" onclick="openNoteEdit('${n.id}')">
+        <div class="note-card-header"><div class="note-title">${n.title}</div></div>
+        <div class="note-preview">${n.content}</div>
+        <div class="note-date">${fmtDate(n.updatedAt)}</div>
+      </div>`).join('')}
+    ${notes.length===0?`<div class="empty-state" style="padding:2rem"><div class="empty-icon">📒</div><p>Chưa có ghi chú</p></div>`:''}
+  </div>
+</div>`;
+}
+
+// ===== QUIZ =====
+function renderQuiz(){
+  if(quizState)return renderQuizPlayer();
+  const user=store.getUserById(currentUser.id)||currentUser;
+  const myQuizzes=store.getQuizzes(user.id);
+  const allQuizzes=store.getAllQuizzes().filter(q=>q.userId!==user.id);
+  return `
+<div class="section-header">
+  <div class="section-title">Quiz của tôi</div>
+  <button class="btn btn-primary" id="createQuizBtn">+ Tạo quiz mới</button>
+</div>
+<div class="grid-3" style="margin-bottom:2rem">
+  ${myQuizzes.map(q=>`
+    <div class="quiz-card">
+      <div style="position:absolute;top:.75rem;right:.75rem;display:flex;gap:.4rem">
+        <button class="btn btn-sm btn-secondary" onclick="editQuiz('${q.id}');event.stopPropagation()">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteQuiz('${q.id}');event.stopPropagation()">🗑️</button>
+      </div>
+      <div class="quiz-title">${q.title}</div>
+      <div class="quiz-meta" style="margin-bottom:.75rem"><span>📚 ${q.subject}</span><span>❓ ${q.questions.length} câu</span><span>⏱ ${q.timeLimit} phút</span></div>
+      <div class="quiz-meta"><span>▶ ${q.playCount} lần</span><span>🏆 Best: ${q.bestScore}/${q.questions.length}</span></div>
+      <button class="btn btn-primary btn-sm" style="margin-top:.75rem" onclick="startQuiz('${q.id}');event.stopPropagation()">▶ Bắt đầu</button>
+    </div>`).join('')}
+  ${myQuizzes.length===0?`<div class="empty-state"><div class="empty-icon">📝</div><h3>Chưa có quiz nào</h3><p>Tạo quiz đầu tiên!</p></div>`:''}
+</div>
+<div class="section-header"><div class="section-title">Quiz cộng đồng</div></div>
+<div class="grid-3">
+  ${allQuizzes.map(q=>`
+    <div class="quiz-card" onclick="startQuiz('${q.id}')">
+      <div class="quiz-title">${q.title}</div>
+      <div class="quiz-meta"><span>📚 ${q.subject}</span><span>❓ ${q.questions.length} câu</span><span>▶ ${q.playCount} lần</span></div>
+    </div>`).join('')}
+  ${allQuizzes.length===0?`<div class="empty-state" style="padding:2rem"><p>Chưa có quiz cộng đồng</p></div>`:''}
+</div>`;
+}
+
+function startQuiz(quizId){
+  const quiz=store.getAllQuizzes().find(q=>q.id===quizId);
+  if(!quiz)return;
+  quizState={quiz,currentQ:0,answers:[],startTime:Date.now(),done:false};
+  currentPage='quiz';renderPage();
+}
+
+function renderQuizPlayer(){
+  const {quiz,currentQ,answers,done}=quizState;
+  if(done){
+    const score=answers.filter((a,i)=>a===quiz.questions[i].correct).length;
+    const pct=Math.round(score/quiz.questions.length*100);
+    return `<div style="max-width:600px;margin:0 auto;text-align:center">
+  <h2 style="margin-bottom:1.5rem">Kết quả Quiz</h2>
+  <div class="result-circle" style="--pct:${pct}%"><div class="result-score">${score}/${quiz.questions.length}</div></div>
+  <div style="font-size:1.5rem;font-weight:800;margin-bottom:.5rem">${pct}%</div>
+  <div style="color:var(--text2);margin-bottom:2rem">${pct>=80?'🎉 Xuất sắc!':pct>=50?'👍 Khá tốt!':'💪 Cố gắng hơn nhé!'}</div>
+  <div style="display:flex;gap:1rem;justify-content:center">
+    <button class="btn btn-primary" onclick="retryQuiz()">🔄 Thử lại</button>
+    <button class="btn btn-secondary" onclick="quizState=null;navigate('quiz')">← Quay lại</button>
+  </div>
+</div>`;
+  }
+  const q=quiz.questions[currentQ];
+  const letters=['A','B','C','D'];
+  const answered=answers[currentQ]!==undefined;
+  return `<div style="max-width:700px;margin:0 auto">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+    <button class="btn btn-secondary btn-sm" onclick="quizState=null;navigate('quiz')">← Thoát</button>
+    <span style="font-size:.85rem;color:var(--text2)">Câu ${currentQ+1}/${quiz.questions.length}</span>
+    <span class="badge badge-primary">${quiz.title}</span>
+  </div>
+  <div class="progress-bar" style="margin-bottom:1.5rem"><div class="progress-fill" style="width:${(currentQ/quiz.questions.length)*100}%"></div></div>
+  <div class="card" style="margin-bottom:1rem"><div style="font-size:1.1rem;font-weight:700;line-height:1.5">${q.question}</div></div>
+  <div class="answer-grid">
+    ${q.answers.map((a,i)=>{
+      let cls='';
+      if(answered){if(i===q.correct)cls='correct';else if(i===answers[currentQ])cls='wrong';}
+      return `<button class="answer-btn ${cls}" ${answered?'disabled':''} onclick="selectAnswer(${i})"><div class="answer-letter">${letters[i]}</div>${a}</button>`;
+    }).join('')}
+  </div>
+  ${answered?`<div style="display:flex;justify-content:center;margin-top:1rem">
+    <button class="btn btn-primary btn-lg" onclick="nextQuestion()">${currentQ+1<quiz.questions.length?'Câu tiếp →':'Xem kết quả 🎉'}</button>
+  </div>`:''}
+</div>`;
+}
+
+function selectAnswer(idx){if(!quizState||quizState.answers[quizState.currentQ]!==undefined)return;quizState.answers[quizState.currentQ]=idx;renderPage();}
+function nextQuestion(){
+  if(!quizState)return;
+  quizState.currentQ++;
+  if(quizState.currentQ>=quizState.quiz.questions.length){
+    quizState.done=true;
+    const score=quizState.answers.filter((a,i)=>a===quizState.quiz.questions[i].correct).length;
+    store.recordQuizResult(currentUser.id,quizState.quiz.id,score,quizState.quiz.questions.length);
+    currentUser=store.getUserById(currentUser.id);
+    updateHeaderCoins();
+    const coins=Math.round((score/quizState.quiz.questions.length)*30);
+    if(coins>0)showToast(`+${coins} 🪙 từ quiz!`,'coin','🪙');
+  }
+  renderPage();
+}
+function retryQuiz(){const id=quizState.quiz.id;quizState=null;startQuiz(id);}
+function deleteQuiz(id){if(!confirm('Xóa quiz này?'))return;store.deleteQuiz(id);renderPage();showToast('Đã xóa quiz','info','🗑️');}
+function editQuiz(id){const quiz=store.getAllQuizzes().find(q=>q.id===id);if(quiz)openQuizEditor(quiz);}
+
+// ===== QUIZ EDITOR =====
+function openQuizEditor(existing){
+  const isEdit=!!existing;
+  const quiz=existing||{title:'',subject:'',timeLimit:10,questions:[{question:'',answers:['','','',''],correct:0}]};
+  window._editingQuizData=JSON.parse(JSON.stringify(quiz));
+  openModal(`
+<div class="modal-header">
+  <div class="modal-title">${isEdit?'Chỉnh sửa':'Tạo'} Quiz</div>
+  <button class="modal-close" onclick="closeModal()">✕</button>
+</div>
+<div class="grid-2">
+  <div class="input-group"><label>Tiêu đề</label><input class="input" id="qTitle" value="${quiz.title}" placeholder="Tiêu đề quiz"/></div>
+  <div class="input-group"><label>Môn học</label><input class="input" id="qSubject" value="${quiz.subject}" placeholder="Toán, Anh,..."/></div>
+</div>
+<div class="input-group"><label>Thời gian (phút)</label><input class="input" type="number" id="qTime" value="${quiz.timeLimit}" min="1" max="120" style="width:150px"/></div>
+<div class="divider"></div>
+<div id="questionsContainer">${quiz.questions.map((q,qi)=>renderQuestionEditor(q,qi)).join('')}</div>
+<button class="btn btn-secondary" style="margin-bottom:1rem;width:100%;justify-content:center" onclick="addQuestion()">+ Thêm câu hỏi</button>
+<div style="display:flex;gap:.75rem;justify-content:flex-end">
+  <button class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+  <button class="btn btn-primary" onclick="saveQuiz('${isEdit?quiz.id:''}')">💾 Lưu quiz</button>
+</div>`,true);
+}
+
+function renderQuestionEditor(q,qi){
+  const letters=['A','B','C','D'];
+  return `<div style="background:var(--bg3);border-radius:var(--radius-sm);padding:1rem;margin-bottom:.75rem" id="qblock${qi}">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+    <span style="font-weight:700;font-size:.9rem">Câu ${qi+1}</span>
+    <button class="btn btn-sm btn-danger" onclick="removeQuestion(${qi})">Xóa câu</button>
+  </div>
+  <input class="input" style="margin-bottom:.5rem" id="qq${qi}" value="${(q.question||'').replace(/"/g,'&quot;')}" placeholder="Nội dung câu hỏi"/>
+  ${q.answers.map((a,ai)=>`<div style="display:flex;gap:.5rem;margin-bottom:.4rem;align-items:center">
+    <input type="radio" name="correct${qi}" value="${ai}" ${q.correct===ai?'checked':''} id="cr${qi}_${ai}">
+    <label for="cr${qi}_${ai}" style="font-size:.8rem;min-width:22px;font-weight:700">${letters[ai]}</label>
+    <input class="input" style="flex:1" id="qa${qi}_${ai}" value="${(a||'').replace(/"/g,'&quot;')}" placeholder="Đáp án ${letters[ai]}"/>
+  </div>`).join('')}
+</div>`;
+}
+
+function addQuestion(){
+  const data=window._editingQuizData||{questions:[]};
+  data.questions.push({question:'',answers:['','','',''],correct:0});
+  const c=document.getElementById('questionsContainer');
+  const div=document.createElement('div');
+  const qi=data.questions.length-1;
+  div.innerHTML=renderQuestionEditor(data.questions[qi],qi);
+  while(div.firstChild)c.appendChild(div.firstChild);
+}
+
+function removeQuestion(qi){
+  const data=window._editingQuizData;
+  if(!data||data.questions.length<=1)return showToast('Quiz phải có ít nhất 1 câu','error','❌');
+  data.questions.splice(qi,1);
+  document.getElementById('questionsContainer').innerHTML=data.questions.map((q,i)=>renderQuestionEditor(q,i)).join('');
+}
+
+function saveQuiz(existingId){
+  const title=document.getElementById('qTitle').value.trim();
+  const subject=document.getElementById('qSubject').value.trim();
+  const timeLimit=parseInt(document.getElementById('qTime').value)||10;
+  if(!title||!subject)return showToast('Vui lòng điền tiêu đề và môn học','error','❌');
+  const data=window._editingQuizData||{questions:[]};
+  const questions=data.questions.map((q,qi)=>{
+    const question=document.getElementById('qq'+qi)?.value||'';
+    const answers=[0,1,2,3].map(ai=>document.getElementById(`qa${qi}_${ai}`)?.value||'');
+    const correctEl=document.querySelector(`input[name="correct${qi}"]:checked`);
+    const correct=correctEl?parseInt(correctEl.value):0;
+    return{question,answers,correct};
+  }).filter(q=>q.question.trim());
+  if(questions.length===0)return showToast('Phải có ít nhất 1 câu hỏi','error','❌');
+  const quizData={title,subject,timeLimit,questions};
+  if(existingId)quizData.id=existingId;
+  store.saveQuiz(currentUser.id,quizData);
+  if(!existingId&&currentUser.id!=='admin_001'){showToast('+15 🪙 Tạo quiz!','coin','🪙');currentUser=store.getUserById(currentUser.id);updateHeaderCoins();}
+  else if(!existingId)showToast('Đã tạo quiz thành công!','success','✅');
+  closeModal();renderPage();
+}
+
+// ===== NOTES =====
+function renderNotes(){
+  const notes=store.getNotes(currentUser.id);
+  return `
+<div class="section-header">
+  <div class="section-title">Ghi chú của tôi (${notes.length})</div>
+  <button class="btn btn-primary" id="newNoteBtn">+ Ghi chú mới</button>
+</div>
+<div class="grid-3">
+  ${notes.map(n=>`
+    <div class="note-card" onclick="openNoteEdit('${n.id}')">
+      <div class="note-card-header">
+        <div class="note-title">${n.title}</div>
+        <button class="btn btn-sm btn-danger" onclick="deleteNote('${n.id}');event.stopPropagation()">🗑️</button>
+      </div>
+      <div class="note-preview">${n.content}</div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem">${(n.tags||[]).map(t=>`<span class="tag">#${t}</span>`).join('')}</div>
+      <div class="note-date">📅 ${fmtDate(n.updatedAt)}</div>
+    </div>`).join('')}
+  ${notes.length===0?`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📒</div><h3>Chưa có ghi chú</h3><p>Tạo ghi chú đầu tiên!</p></div>`:''}
+</div>`;
+}
+
+function openNoteEdit(noteId){
+  const note=noteId?store.getNotes(currentUser.id).find(n=>n.id===noteId):null;
+  openModal(`
+<div class="modal-header">
+  <div class="modal-title">${note?'Chỉnh sửa':'Tạo'} Ghi chú</div>
+  <button class="modal-close" onclick="closeModal()">✕</button>
+</div>
+<div class="input-group"><label>Tiêu đề</label><input class="input" id="nTitle" value="${note?note.title.replace(/"/g,'&quot;'):''}" placeholder="Tiêu đề ghi chú"/></div>
+<div class="input-group"><label>Nội dung</label><textarea class="input" id="nContent" rows="8" placeholder="Nội dung...">${note?note.content:''}</textarea></div>
+<div class="input-group"><label>Tags (cách nhau bằng dấu phẩy)</label><input class="input" id="nTags" value="${note?(note.tags||[]).join(','):''}" placeholder="toán, vật lý,..."/></div>
+<div style="display:flex;gap:.75rem;justify-content:flex-end">
+  <button class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+  <button class="btn btn-primary" onclick="saveNote('${noteId||''}')">💾 Lưu</button>
+</div>`);
+}
+
+function saveNote(existingId){
+  const title=document.getElementById('nTitle').value.trim();
+  const content=document.getElementById('nContent').value.trim();
+  const tags=document.getElementById('nTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  if(!title)return showToast('Vui lòng nhập tiêu đề','error','❌');
+  const noteData={title,content,tags};
+  if(existingId)noteData.id=existingId;
+  store.saveNote(currentUser.id,noteData);
+  if(!existingId){showToast('+10 🪙 Tạo ghi chú!','coin','🪙');currentUser=store.getUserById(currentUser.id);updateHeaderCoins();}
+  closeModal();renderPage();
+}
+function deleteNote(id){if(!confirm('Xóa ghi chú này?'))return;store.deleteNote(id);renderPage();showToast('Đã xóa','info','🗑️');}
+
+// ===== FLASHCARDS =====
+function renderFlashcards(){
+  const userId=currentUser.id;
+  const mySets=store.getFlashcardSets(userId);
+  const adminSets=store.getAllFlashcardSets().filter(f=>f.userId==='admin_001'&&f.userId!==userId);
+  const allSets=[...mySets,...(userId==='admin_001'?[]:adminSets)];
+  currentFcSets=allSets;
+  if(allSets.length===0){
+    return `<div class="section-header"><div class="section-title">Flashcard</div><button class="btn btn-primary" id="createFcBtn">+ Tạo bộ flashcard</button></div>
+<div class="empty-state"><div class="empty-icon">🃏</div><h3>Không có flashcard</h3><p>Tạo bộ flashcard đầu tiên hoặc admin sẽ thêm bộ thẻ!</p></div>`;
+  }
+  // Show player for first set by default or selected
+  fcSetIndex=Math.min(fcSetIndex,allSets.length-1);
+  fcCardIndex=0;
+  const currentSet=allSets[fcSetIndex];
+  return `
+<div class="section-header">
+  <div class="section-title">Flashcard</div>
+  <button class="btn btn-primary" id="createFcBtn">+ Tạo bộ mới</button>
+</div>
+<div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">
+  ${allSets.map((s,i)=>`
+    <div onclick="selectFcSet(${i})" style="cursor:pointer;padding:.5rem 1rem;border-radius:var(--radius-sm);border:2px solid ${i===fcSetIndex?'var(--primary)':'var(--border)'};background:${i===fcSetIndex?'rgba(99,102,241,.1)':'var(--surface)'};font-size:.85rem;font-weight:600;transition:all .2s">
+      ${s.title} <span style="color:var(--text3);font-size:.75rem">(${s.cards.length})</span>
+    </div>`).join('')}
+</div>
+<div class="card" style="margin-bottom:1.5rem">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+    <div>
+      <div style="font-weight:700;font-size:1rem">${currentSet.title}</div>
+      <div style="font-size:.8rem;color:var(--text2)">📚 ${currentSet.subject} • ${currentSet.cards.length} thẻ</div>
+    </div>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <span style="font-size:.85rem;color:var(--text2)" id="fcCounter">${fcCardIndex+1}/${currentSet.cards.length}</span>
+      <button class="btn btn-secondary btn-sm" onclick="prevFcCard()">◀</button>
+      <button class="btn btn-secondary btn-sm" onclick="nextFcCard()">▶</button>
+      ${currentSet.userId===userId?`<button class="btn btn-sm btn-danger" onclick="deleteFcSet('${currentSet.id}')">🗑️</button>`:''}
+    </div>
+  </div>
+  <div id="flashcardWrap"></div>
+  <p style="text-align:center;color:var(--text3);font-size:.8rem;margin-top:1.5rem">👆 Nhấp vào thẻ để lật • Dùng ◀ ▶ để chuyển thẻ</p>
+</div>`;
+}
+
+function selectFcSet(idx){fcSetIndex=idx;fcCardIndex=0;renderPage();}
+
+function initFlashcardsPlayer(){
+  if(!currentFcSets||currentFcSets.length===0)return;
+  const set=currentFcSets[fcSetIndex];
+  if(!set||!set.cards.length)return;
+  const card=set.cards[Math.min(fcCardIndex,set.cards.length-1)];
+  const wrap=document.getElementById('flashcardWrap');
+  if(!wrap)return;
+  wrap.innerHTML=`<div class="flashcard" id="fc"><div class="flashcard-inner">
+    <div class="flashcard-front"><div class="flashcard-label">Câu hỏi / Mặt trước</div><div class="flashcard-content">${card.front}</div></div>
+    <div class="flashcard-back"><div class="flashcard-label">Đáp án / Mặt sau</div><div class="flashcard-content">${card.back}</div></div>
+  </div></div>`;
+  document.getElementById('fc').onclick=function(){this.classList.toggle('flipped');};
+  const ctr=document.getElementById('fcCounter');
+  if(ctr&&set)ctr.textContent=`${fcCardIndex+1}/${set.cards.length}`;
+}
+
+function nextFcCard(){if(!currentFcSets.length)return;const set=currentFcSets[fcSetIndex];fcCardIndex=(fcCardIndex+1)%set.cards.length;initFlashcardsPlayer();}
+function prevFcCard(){if(!currentFcSets.length)return;const set=currentFcSets[fcSetIndex];fcCardIndex=(fcCardIndex-1+set.cards.length)%set.cards.length;initFlashcardsPlayer();}
+function deleteFcSet(id){if(!confirm('Xóa bộ flashcard này?'))return;store.deleteFlashcardSet(id);fcSetIndex=0;renderPage();showToast('Đã xóa bộ flashcard','info','🗑️');}
+
+function openFcSetEditor(existing){
+  const isEdit=!!existing;
+  const set=existing||{title:'',subject:'',cards:[{front:'',back:''}]};
+  window._editingFcSet=JSON.parse(JSON.stringify(set));
+  openModal(`
+<div class="modal-header">
+  <div class="modal-title">${isEdit?'Chỉnh sửa':'Tạo'} Bộ Flashcard</div>
+  <button class="modal-close" onclick="closeModal()">✕</button>
+</div>
+<div class="grid-2">
+  <div class="input-group"><label>Tiêu đề bộ thẻ</label><input class="input" id="fsTitle" value="${set.title}" placeholder="Từ vựng Tiếng Anh,..."/></div>
+  <div class="input-group"><label>Môn học</label><input class="input" id="fsSubject" value="${set.subject}" placeholder="Toán, Anh,..."/></div>
+</div>
+<div class="divider"></div>
+<div style="font-weight:700;margin-bottom:.75rem;font-size:.9rem">Các thẻ <span style="color:var(--text3);font-weight:400">(Mặt trước / Mặt sau)</span></div>
+<div id="fcCardsContainer">${set.cards.map((c,ci)=>renderFcCardEditor(c,ci)).join('')}</div>
+<button class="btn btn-secondary" style="width:100%;justify-content:center;margin-bottom:1rem" onclick="addFcCard()">+ Thêm thẻ</button>
+<div style="display:flex;gap:.75rem;justify-content:flex-end">
+  <button class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+  <button class="btn btn-primary" onclick="saveFcSet('${isEdit?set.id:''}')">💾 Lưu bộ thẻ</button>
+</div>`,true);
+}
+
+function renderFcCardEditor(c,ci){
+  return `<div style="display:flex;gap:.75rem;align-items:center;margin-bottom:.6rem;background:var(--bg3);padding:.75rem;border-radius:var(--radius-sm)" id="fccard${ci}">
+  <span style="color:var(--text3);font-size:.8rem;min-width:24px;text-align:center">${ci+1}</span>
+  <input class="input" id="fcf${ci}" value="${(c.front||'').replace(/"/g,'&quot;')}" placeholder="Mặt trước (câu hỏi / từ)"/>
+  <span style="color:var(--text3)">→</span>
+  <input class="input" id="fcb${ci}" value="${(c.back||'').replace(/"/g,'&quot;')}" placeholder="Mặt sau (đáp án / nghĩa)"/>
+  <button class="btn btn-sm btn-danger" onclick="removeFcCard(${ci})">✕</button>
+</div>`;
+}
+
+function addFcCard(){
+  const data=window._editingFcSet||{cards:[]};
+  data.cards.push({front:'',back:''});
+  const c=document.getElementById('fcCardsContainer');
+  const ci=data.cards.length-1;
+  const d=document.createElement('div');
+  d.innerHTML=renderFcCardEditor(data.cards[ci],ci);
+  while(d.firstChild)c.appendChild(d.firstChild);
+}
+
+function removeFcCard(ci){
+  const data=window._editingFcSet;
+  if(!data||data.cards.length<=1)return showToast('Phải có ít nhất 1 thẻ','error','❌');
+  data.cards.splice(ci,1);
+  document.getElementById('fcCardsContainer').innerHTML=data.cards.map((c,i)=>renderFcCardEditor(c,i)).join('');
+}
+
+function saveFcSet(existingId){
+  const title=document.getElementById('fsTitle').value.trim();
+  const subject=document.getElementById('fsSubject').value.trim();
+  if(!title||!subject)return showToast('Vui lòng điền tiêu đề và môn học','error','❌');
+  const data=window._editingFcSet||{cards:[]};
+  const cards=data.cards.map((c,ci)=>({front:(document.getElementById('fcf'+ci)?.value||'').trim(),back:(document.getElementById('fcb'+ci)?.value||'').trim()})).filter(c=>c.front&&c.back);
+  if(cards.length===0)return showToast('Phải có ít nhất 1 thẻ hợp lệ','error','❌');
+  const setData={title,subject,cards};
+  if(existingId)setData.id=existingId;
+  store.saveFlashcardSet(currentUser.id,setData);
+  if(!existingId&&currentUser.id!=='admin_001'){showToast('+10 🪙 Tạo bộ flashcard!','coin','🪙');currentUser=store.getUserById(currentUser.id);updateHeaderCoins();}
+  else if(!existingId)showToast('Đã tạo bộ flashcard!','success','✅');
+  closeModal();fcSetIndex=0;renderPage();
+}
+
+// ===== LEADERBOARD =====
+function renderLeaderboard(){
+  const lb=store.getLeaderboard();
+  const medals=['🥇','🥈','🥉'];
+  return `<div class="card">
+  <div class="section-header"><div class="section-title">🏆 Bảng xếp hạng XP</div></div>
+  ${lb.map((u,i)=>{
+    const cls=i<3?`top-${i+1}`:'';const isMe=u.id===currentUser.id;
+    return `<div class="leaderboard-item ${cls}" style="${isMe?'border:1px solid var(--primary);border-radius:var(--radius-sm)':''}">
+      <div class="rank-num ${cls}">${i<3?medals[i]:i+1}</div>
+      <div class="avatar" style="width:36px;height:36px;font-size:.8rem">${initials(u.displayName)}</div>
+      <div style="flex:1"><div style="font-weight:700;font-size:.9rem">${u.displayName}${isMe?' (Bạn)':''}</div><div style="font-size:.75rem;color:var(--text2)">🔥 ${u.streak||0} ngày • 📝 ${u.quizzesDone||0} quiz</div></div>
+      <div style="text-align:right"><div style="font-weight:800;color:var(--primary)">${u.xp} XP</div><div style="font-size:.75rem;color:var(--coin)">🪙 ${u.coins}</div></div>
+    </div>`;
+  }).join('')}
+  ${lb.length===0?`<div class="empty-state"><p>Chưa có dữ liệu</p></div>`:''}
+</div>`;
+}
+
+// ===== SHOP =====
+function renderShop(){
+  const rewards=store.getActiveRewards();
+  const user=store.getUserById(currentUser.id)||currentUser;
+  const myRedemptions=store.getRedemptions(currentUser.id);
+  return `
+<div class="section-header">
+  <div class="section-title">🛍️ Cửa hàng phần thưởng</div>
+  <div class="coin-display">🪙 ${user.coins} coins</div>
+</div>
+<div class="grid-4" style="margin-bottom:2rem">
+  ${rewards.map(r=>`
+    <div class="reward-card">
+      ${r.image?`<div style="width:100%;height:160px;overflow:hidden"><img src="${r.image}" style="width:100%;height:100%;object-fit:cover"/></div>`:`<div class="reward-img-placeholder">${r.icon}</div>`}
+      <div class="reward-body">
+        <div class="reward-name">${r.name}</div>
+        <div class="reward-desc">${r.description}</div>
+        <div class="reward-price">🪙 ${r.price}</div>
+        <div class="reward-stock">Còn ${r.stock} sản phẩm</div>
+        <button class="btn btn-coin btn-sm" style="width:100%;justify-content:center" onclick="redeemReward('${r.id}')" ${user.coins<r.price?'disabled style="opacity:.5"':''}>
+          ${user.coins>=r.price?'🛒 Đổi ngay':'❌ Không đủ coin'}
+        </button>
+      </div>
+    </div>`).join('')}
+  ${rewards.length===0?`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🛍️</div><h3>Cửa hàng trống</h3></div>`:''}
+</div>
+<div class="section-header"><div class="section-title">Lịch sử đổi thưởng</div></div>
+<div class="card">
+  ${myRedemptions.length===0?`<div class="empty-state" style="padding:2rem"><p>Chưa đổi thưởng nào</p></div>`:''}
+  ${myRedemptions.map(r=>`
+    <div style="display:flex;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:1.5rem">${r.rewardIcon}</span>
+      <div style="flex:1"><div style="font-weight:700">${r.rewardName}</div><div style="font-size:.8rem;color:var(--text3)">${fmtDate(r.date)}</div></div>
+      <div style="text-align:right">
+        <div style="color:var(--danger);font-weight:700">-${r.price} 🪙</div>
+        <span class="badge ${r.status==='fulfilled'?'badge-success':r.status==='rejected'?'badge-danger':'badge-warn'}">${r.status==='pending'?'⏳ Chờ':r.status==='fulfilled'?'✅ Xong':'❌ Từ chối'}</span>
+      </div>
+    </div>`).join('')}
+</div>`;
+}
+
+function redeemReward(rewardId){
+  const result=store.redeemReward(currentUser.id,rewardId);
+  if(result.error)return showToast(result.error,'error','❌');
+  currentUser=store.getUserById(currentUser.id);updateHeaderCoins();
+  showToast('Đổi thưởng thành công! Chờ admin xác nhận 🎉','success','✅');renderPage();
+}
+
+// ===== HISTORY =====
+function renderHistory(){
+  const txs=store.getTransactions(currentUser.id);
+  const user=store.getUserById(currentUser.id)||currentUser;
+  const earned=txs.filter(t=>t.type==='earn').reduce((s,t)=>s+t.amount,0);
+  const spent=txs.filter(t=>t.type==='spend').reduce((s,t)=>s+t.amount,0);
+  return `
+<div class="grid-3" style="margin-bottom:1.5rem">
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.15)">📈</div><div class="stat-content"><div class="stat-value">${earned}</div><div class="stat-label">Tổng kiếm được</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(239,68,68,.15)">📉</div><div class="stat-content"><div class="stat-value">${spent}</div><div class="stat-label">Tổng đã tiêu</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(99,102,241,.15)">💰</div><div class="stat-content"><div class="stat-value">${user.coins}</div><div class="stat-label">Số dư hiện tại</div></div></div>
+</div>
+<div class="card">
+  <div class="section-title" style="margin-bottom:1rem">Lịch sử giao dịch</div>
+  <table class="table">
+    <thead><tr><th>Ngày</th><th>Lý do</th><th>Loại</th><th style="text-align:right">Số coin</th></tr></thead>
+    <tbody>${txs.map(t=>`<tr>
+      <td style="color:var(--text3)">${fmtDate(t.date)}</td>
+      <td>${t.reason}</td>
+      <td><span class="badge ${t.type==='earn'?'badge-success':'badge-danger'}">${t.type==='earn'?'📈 Nhận':'📉 Tiêu'}</span></td>
+      <td style="text-align:right;font-weight:700;color:${t.type==='earn'?'var(--success)':'var(--danger)'}">${t.type==='earn'?'+':'-'}${t.amount} 🪙</td>
+    </tr>`).join('')}</tbody>
+  </table>
+  ${txs.length===0?`<div class="empty-state" style="padding:2rem"><p>Chưa có giao dịch</p></div>`:''}
+</div>`;
+}
+
+// ===== ADMIN DASHBOARD =====
+function renderAdmin(){
+  const stats=store.getAdminStats();
+  const redemptions=store.getRedemptions().filter(r=>r.status==='pending');
+  return `
+<div class="admin-panel-header">
+  <span style="font-size:2rem">⚙️</span>
+  <div><h2 style="margin-bottom:.25rem">Bảng điều khiển Admin</h2><span class="admin-badge">ADMIN</span></div>
+</div>
+<div class="grid-4" style="margin-bottom:1.5rem">
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(99,102,241,.15)">👥</div><div class="stat-content"><div class="stat-value">${stats.totalUsers}</div><div class="stat-label">Học sinh</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.15)">📝</div><div class="stat-content"><div class="stat-value">${stats.totalQuizzes}</div><div class="stat-label">Quiz</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(245,158,11,.15)">🃏</div><div class="stat-content"><div class="stat-value">${stats.totalFlashcardSets}</div><div class="stat-label">Bộ Flashcard</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(239,68,68,.15)">🛍️</div><div class="stat-content"><div class="stat-value">${stats.pendingRedemptions}</div><div class="stat-label">Chờ duyệt</div></div></div>
+</div>
+<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem">
+  <button class="btn btn-primary" onclick="navigate('admin-quiz')">📝 Tạo Quiz mới</button>
+  <button class="btn btn-primary" onclick="navigate('admin-flashcards')">🃏 Tạo Flashcard mới</button>
+  <button class="btn btn-primary" onclick="navigate('admin-rewards')">🎁 Quản lý phần thưởng</button>
+</div>
+<div class="section-header"><div class="section-title">Yêu cầu đổi thưởng chờ duyệt (${redemptions.length})</div></div>
+<div class="card">
+  ${redemptions.length===0?`<div class="empty-state" style="padding:2rem"><p>Không có yêu cầu nào</p></div>`:''}
+  ${redemptions.map(r=>{
+    const user=store.getUserById(r.userId);
+    return `<div style="display:flex;align-items:center;gap:1rem;padding:.75rem;background:var(--bg3);border-radius:var(--radius-sm);margin-bottom:.5rem">
+      <span style="font-size:1.5rem">${r.rewardIcon}</span>
+      <div style="flex:1"><div style="font-weight:700">${r.rewardName}</div><div style="font-size:.8rem;color:var(--text2)">👤 ${user?user.displayName:'?'} • ${fmtDate(r.date)}</div></div>
+      <span style="font-weight:700;color:var(--danger);margin-right:.5rem">-${r.price} 🪙</span>
+      <button class="btn btn-success btn-sm" onclick="approveRedemption('${r.id}')">✅ Duyệt</button>
+      <button class="btn btn-danger btn-sm" onclick="rejectRedemption('${r.id}')">❌ Từ chối</button>
+    </div>`;
+  }).join('')}
+</div>`;
+}
+
+function approveRedemption(id){store.updateRedemption(id,'fulfilled');showToast('Đã duyệt thành công','success','✅');renderPage();}
+function rejectRedemption(id){store.updateRedemption(id,'rejected');showToast('Đã từ chối','info','ℹ️');renderPage();}
+
+// ===== ADMIN USERS =====
+function renderAdminUsers(){
+  const users=store.getUsers().filter(u=>u.role!=='admin');
+  return `
+<div class="admin-panel-header">
+  <span style="font-size:2rem">👥</span>
+  <div><h2>Quản lý người dùng</h2></div>
+</div>
+<div class="card">
+  ${users.map(u=>`
+    <div class="user-row">
+      <div class="avatar">${initials(u.displayName)}</div>
+      <div style="flex:1"><div style="font-weight:700">${u.displayName}</div><div style="font-size:.8rem;color:var(--text2)">@${u.username} • Tham gia ${fmtDate(u.joinDate)}</div></div>
+      <div style="text-align:center"><div style="font-weight:700;color:var(--coin)">🪙 ${u.coins}</div><div style="font-size:.75rem;color:var(--text3)">${u.xp} XP</div></div>
+      <div style="text-align:center"><div style="font-size:.8rem">🔥 ${u.streak||0} ngày</div><div style="font-size:.75rem;color:var(--text3)">📝 ${u.quizzesDone||0} quiz</div></div>
+      <button class="btn btn-sm btn-primary" onclick="addCoinsToUser('${u.id}','${u.displayName.replace(/'/g,'\\\'')}')" >+ Coin</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteUserAdmin('${u.id}')">🗑️</button>
+    </div>`).join('')}
+  ${users.length===0?`<div class="empty-state" style="padding:2rem"><p>Chưa có học sinh nào</p></div>`:''}
+</div>`;
+}
+
+function addCoinsToUser(userId,name){
+  openModal(`
+<div class="modal-header"><div class="modal-title">Thêm coin cho ${name}</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+<div class="input-group"><label>Số coin</label><input class="input" type="number" id="coinAmount" value="50" min="1"/></div>
+<div class="input-group"><label>Lý do</label><input class="input" id="coinReason" value="Thưởng từ admin"/></div>
+<div style="display:flex;gap:.75rem;justify-content:flex-end">
+  <button class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+  <button class="btn btn-coin" onclick="confirmAddCoins('${userId}')">🪙 Thêm</button>
+</div>`);
+}
+
+function confirmAddCoins(userId){
+  const amount=parseInt(document.getElementById('coinAmount').value)||0;
+  const reason=document.getElementById('coinReason').value.trim()||'Thưởng từ admin';
+  if(amount<=0)return showToast('Nhập số coin hợp lệ','error','❌');
+  store.updateUserCoins(userId,amount);store.addTransaction(userId,'earn',amount,reason);
+  showToast(`Đã thêm ${amount} coin!`,'success','✅');closeModal();renderPage();
+}
+
+function deleteUserAdmin(userId){
+  if(!confirm('Xóa người dùng này?'))return;
+  store.deleteUser(userId);showToast('Đã xóa người dùng','info','🗑️');renderPage();
+}
+
+// ===== ADMIN REWARDS (ENHANCED) =====
+function renderAdminRewards(){
+  const rewards=store.getRewards();
+  return `
+<div class="admin-panel-header" style="margin-bottom:1.5rem">
+  <span style="font-size:2rem">🎁</span>
+  <div style="flex:1"><h2>Quản lý phần thưởng</h2><p style="font-size:.85rem;color:rgba(255,255,255,.6);margin-top:.2rem">Thêm ảnh, chỉnh nội dung, giá và số lượng kho</p></div>
+  <button class="btn btn-primary btn-lg" onclick="openRewardEditor()">+ Thêm phần thưởng</button>
+</div>
+<div class="grid-3">
+  ${rewards.map(r=>`
+    <div class="admin-reward-card" style="${!r.active?'opacity:.6':''}">
+      <div class="reward-img-area" style="position:relative">
+        ${r.image?`<img src="${r.image}" style="width:100%;height:100%;object-fit:cover"/>`:`<span style="font-size:3rem">${r.icon}</span>`}
+        ${!r.active?`<div class="inactive-overlay">🔒 ĐÃ ẨN</div>`:''}
+      </div>
+      <div class="card-body">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.4rem">
+          <div style="font-weight:700;font-size:.95rem">${r.name}</div>
+          <span class="badge ${r.active?'badge-success':'badge-danger'}">${r.active?'Hiện':'Ẩn'}</span>
+        </div>
+        <div style="font-size:.78rem;color:var(--text2);margin-bottom:.6rem;line-height:1.4">${r.description}</div>
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem">
+          <div style="background:var(--coin-bg);color:#92400e;padding:.2rem .6rem;border-radius:50px;font-weight:800;font-size:.82rem;">🪙 ${r.price}</div>
+          <div style="font-size:.78rem;color:var(--text3)">Kho: <strong>${r.stock}</strong></div>
+        </div>
+        <div style="display:flex;gap:.4rem">
+          <button class="btn btn-sm btn-primary" style="flex:1;justify-content:center" onclick="openRewardEditor('${r.id}')">✏️ Sửa</button>
+          <button class="btn btn-sm btn-secondary" onclick="toggleReward('${r.id}',${!r.active})">${r.active?'🔒':'👁'}</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteRewardAdmin('${r.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`).join('')}
+  ${rewards.length===0?`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🎁</div><h3>Chưa có phần thưởng</h3></div>`:''}
+</div>`;
+}
+
+// Reward editor with image upload
+function openRewardEditor(rewardId){
+  const reward=rewardId?store.getRewards().find(r=>r.id===rewardId):null;
+  const isEdit=!!reward;
+  window._rewardImgData=reward?reward.image||'':'';
+  openModal(`
+<div class="modal-header">
+  <div class="modal-title">${isEdit?'Sửa':'Thêm'} Phần thưởng</div>
+  <button class="modal-close" onclick="closeModal()">✕</button>
+</div>
+
+<div class="input-group" style="margin-bottom:1.25rem">
+  <label>Ảnh phần thưởng</label>
+  <div class="img-upload-zone ${reward&&reward.image?'has-img':''}" id="rewardImgZone" onclick="triggerImgUpload()">
+    ${reward&&reward.image
+      ?`<img src="${reward.image}" id="rewardImgPreview"/><div class="img-upload-overlay"><span style="color:#fff;font-size:.85rem">🖼 Đổi ảnh</span></div>`
+      :`<div style="padding:1.5rem 0"><div style="font-size:2.5rem;margin-bottom:.5rem">🖼️</div><div style="font-size:.85rem;color:var(--text2)">Nhấp để chọn ảnh</div><div style="font-size:.75rem;color:var(--text3);margin-top:.25rem">JPG, PNG, WebP (tối đa 2MB)</div></div>`}
+    <input type="file" id="rewardImgInput" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%"/>
+  </div>
+  <div style="display:flex;gap:.5rem;margin-top:.4rem">
+    <input class="input" id="rewardImgUrl" placeholder="Hoặc dán link ảnh (URL)..." value="${reward&&reward.image&&!reward.image.startsWith('data:')?reward.image:''}" style="flex:1"/>
+    <button class="btn btn-secondary btn-sm" onclick="applyImgUrl()">Áp dụng</button>
+    ${reward&&reward.image?`<button class="btn btn-danger btn-sm" onclick="clearRewardImg()">✕ Xóa ảnh</button>`:''}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="input-group"><label>Icon Emoji (dự phòng)</label><input class="input" id="rIcon" value="${reward?reward.icon:'🎁'}" placeholder="🎁" style="font-size:1.3rem"/></div>
+  <div class="input-group"><label>Giá (coin) <span style="color:var(--coin)">🪙</span></label><input class="input" type="number" id="rPrice" value="${reward?reward.price:100}" min="1"/></div>
+</div>
+<div class="input-group"><label>Tên phần thưởng</label><input class="input" id="rName" value="${reward?reward.name.replace(/"/g,'&quot;'):''}" placeholder="Tên phần thưởng"/></div>
+<div class="input-group"><label>Mô tả chi tiết</label><textarea class="input" id="rDesc" rows="3" placeholder="Mô tả phần thưởng...">${reward?reward.description:''}</textarea></div>
+<div class="grid-2">
+  <div class="input-group"><label>Số lượng kho</label><input class="input" type="number" id="rStock" value="${reward?reward.stock:10}" min="0"/></div>
+  <div class="input-group"><label>Danh mục</label>
+    <select class="input" id="rCategory">
+      ${['stationery','digital','voucher','badge','cosmetic','premium','other'].map(cat=>`<option value="${cat}" ${reward&&reward.category===cat?'selected':''}>${{stationery:'📎 Văn phòng phẩm',digital:'💻 Thẻ số',voucher:'🎫 Voucher',badge:'🏅 Huy hiệu',cosmetic:'✨ Trang trí',premium:'⭐ Premium',other:'📦 Khác'}[cat]}</option>`).join('')}
+    </select>
+  </div>
+</div>
+<div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:.5rem">
+  <button class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+  <button class="btn btn-primary btn-lg" onclick="saveRewardAdmin('${rewardId||''}')">💾 Lưu phần thưởng</button>
+</div>`,true);
+
+  // Bind image file input
+  setTimeout(()=>{
+    const inp=document.getElementById('rewardImgInput');
+    if(inp)inp.addEventListener('change',async function(){
+      const file=this.files[0];
+      if(!file)return;
+      if(file.size>3*1024*1024)return showToast('Ảnh quá lớn (tối đa 3MB)','error','❌');
+      const b64=await fileToBase64(file);
+      window._rewardImgData=b64;
+      updateRewardImgPreview(b64);
+    });
+  },100);
+}
+
+function triggerImgUpload(){
+  const inp=document.getElementById('rewardImgInput');
+  if(inp)inp.click();
+}
+
+function applyImgUrl(){
+  const url=document.getElementById('rewardImgUrl')?.value.trim();
+  if(!url)return;
+  window._rewardImgData=url;
+  updateRewardImgPreview(url);
+}
+
+function clearRewardImg(){
+  window._rewardImgData='';
+  const zone=document.getElementById('rewardImgZone');
+  if(zone){
+    zone.className='img-upload-zone';
+    zone.innerHTML=`<div style="padding:1.5rem 0"><div style="font-size:2.5rem;margin-bottom:.5rem">🖼️</div><div style="font-size:.85rem;color:var(--text2)">Nhấp để chọn ảnh</div></div><input type="file" id="rewardImgInput" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%"/>`;
+    const inp=document.getElementById('rewardImgInput');
+    if(inp)inp.addEventListener('change',async function(){
+      const file=this.files[0];if(!file)return;
+      const b64=await fileToBase64(file);
+      window._rewardImgData=b64;updateRewardImgPreview(b64);
+    });
+  }
+  const urlInput=document.getElementById('rewardImgUrl');
+  if(urlInput)urlInput.value='';
+}
+
+function updateRewardImgPreview(src){
+  const zone=document.getElementById('rewardImgZone');
+  if(!zone)return;
+  zone.className='img-upload-zone has-img';
+  zone.innerHTML=`<img src="${src}" id="rewardImgPreview" style="width:100%;max-height:200px;object-fit:cover;display:block"/><div class="img-upload-overlay" onclick="triggerImgUpload()" style="cursor:pointer"><span style="color:#fff;font-size:.85rem">🖼 Đổi ảnh</span></div><input type="file" id="rewardImgInput" accept="image/*" style="display:none"/>`;
+  const inp=document.getElementById('rewardImgInput');
+  if(inp)inp.addEventListener('change',async function(){
+    const file=this.files[0];if(!file)return;
+    const b64=await fileToBase64(file);
+    window._rewardImgData=b64;updateRewardImgPreview(b64);
+  });
+}
+
+function saveRewardAdmin(existingId){
+  const icon=document.getElementById('rIcon')?.value.trim()||'🎁';
+  const name=document.getElementById('rName')?.value.trim();
+  const desc=document.getElementById('rDesc')?.value.trim();
+  const price=parseInt(document.getElementById('rPrice')?.value)||100;
+  const stock=parseInt(document.getElementById('rStock')?.value)||10;
+  const category=document.getElementById('rCategory')?.value||'other';
+  if(!name)return showToast('Vui lòng nhập tên phần thưởng','error','❌');
+  const image=window._rewardImgData||'';
+  const rData={icon,name,description:desc||'',price,stock,category,active:true,image};
+  if(existingId)rData.id=existingId;
+  store.saveReward(rData);
+  showToast(existingId?'Đã cập nhật phần thưởng!':'Đã thêm phần thưởng mới!','success','✅');
+  closeModal();renderPage();
+}
+
+function toggleReward(id,active){store.saveReward({id,active});renderPage();}
+function deleteRewardAdmin(id){if(!confirm('Xóa phần thưởng này?'))return;store.deleteReward(id);showToast('Đã xóa','info','🗑️');renderPage();}
+
+// ===== ADMIN QUIZ PAGE =====
+function renderAdminQuiz(){
+  const allQuizzes=store.getAllQuizzes();
+  return `
+<div class="admin-panel-header">
+  <span style="font-size:2rem">📝</span>
+  <div style="flex:1"><h2>Tạo & Quản lý Quiz</h2><p style="font-size:.85rem;color:rgba(255,255,255,.6);margin-top:.2rem">Quiz do admin tạo sẽ hiển thị cho tất cả học sinh</p></div>
+  <button class="btn btn-primary btn-lg" onclick="openQuizEditorAdmin()">+ Tạo Quiz mới</button>
+</div>
+<div class="grid-3">
+  ${allQuizzes.map(q=>{
+    const owner=store.getUserById(q.userId);
+    return `<div class="quiz-card">
+      <div style="position:absolute;top:.75rem;right:.75rem;display:flex;gap:.4rem">
+        <button class="btn btn-sm btn-secondary" onclick="editQuizAdmin('${q.id}');event.stopPropagation()">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteQuizAdmin('${q.id}');event.stopPropagation()">🗑️</button>
+      </div>
+      <div style="margin-bottom:.3rem"><span class="badge ${q.userId==='admin_001'?'badge-danger':'badge-primary'}">${q.userId==='admin_001'?'👑 Admin':'👤 HS'}</span></div>
+      <div class="quiz-title">${q.title}</div>
+      <div class="quiz-meta" style="margin-bottom:.5rem"><span>📚 ${q.subject}</span><span>❓ ${q.questions.length} câu</span><span>⏱ ${q.timeLimit} phút</span></div>
+      <div class="quiz-meta"><span>▶ ${q.playCount||0} lần chơi</span><span>👤 ${owner?owner.displayName:'?'}</span></div>
+      <button class="btn btn-primary btn-sm" style="margin-top:.75rem" onclick="startQuizAdmin('${q.id}')">▶ Xem trước</button>
+    </div>`;
+  }).join('')}
+  ${allQuizzes.length===0?`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📝</div><h3>Chưa có quiz nào</h3></div>`:''}
+</div>`;
+}
+
+function openQuizEditorAdmin(){openQuizEditor(null);}
+function editQuizAdmin(id){const q=store.getAllQuizzes().find(x=>x.id===id);if(q)openQuizEditor(q);}
+function deleteQuizAdmin(id){if(!confirm('Xóa quiz này?'))return;store.deleteQuiz(id);renderPage();showToast('Đã xóa quiz','info','🗑️');}
+function startQuizAdmin(id){currentPage='quiz';startQuiz(id);}
+
+// ===== ADMIN FLASHCARDS PAGE =====
+function renderAdminFlashcards(){
+  const allSets=store.getAllFlashcardSets();
+  return `
+<div class="admin-panel-header">
+  <span style="font-size:2rem">🃏</span>
+  <div style="flex:1"><h2>Tạo & Quản lý Flashcard</h2><p style="font-size:.85rem;color:rgba(255,255,255,.6);margin-top:.2rem">Bộ thẻ do admin tạo sẽ hiển thị cho tất cả học sinh</p></div>
+  <button class="btn btn-primary btn-lg" onclick="openFcSetEditorAdmin()">+ Tạo bộ flashcard</button>
+</div>
+<div class="grid-3">
+  ${allSets.map(s=>{
+    const owner=store.getUserById(s.userId);
+    return `<div class="fc-admin-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.6rem">
+        <span class="badge ${s.userId==='admin_001'?'badge-danger':'badge-primary'}">${s.userId==='admin_001'?'👑 Admin':'👤 Học sinh'}</span>
+        <div style="display:flex;gap:.4rem">
+          <button class="btn btn-sm btn-secondary" onclick="editFcSetAdmin('${s.id}')">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteFcSetAdmin('${s.id}')">🗑️</button>
+        </div>
+      </div>
+      <div style="font-weight:700;font-size:.95rem;margin-bottom:.3rem">${s.title}</div>
+      <div style="font-size:.8rem;color:var(--text2);margin-bottom:.5rem">📚 ${s.subject}</div>
+      <div style="font-size:.8rem;color:var(--text3);margin-bottom:.5rem">👤 ${owner?owner.displayName:'?'} • 🃏 ${s.cards.length} thẻ</div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+        ${s.cards.slice(0,3).map(c=>`<div style="background:var(--bg3);border-radius:6px;padding:.3rem .6rem;font-size:.72rem;color:var(--text2);border:1px solid var(--border)">${c.front}</div>`).join('')}
+        ${s.cards.length>3?`<div style="font-size:.72rem;color:var(--text3);padding:.3rem">+${s.cards.length-3} thêm</div>`:''}
+      </div>
+    </div>`;
+  }).join('')}
+  ${allSets.length===0?`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🃏</div><h3>Chưa có bộ flashcard</h3></div>`:''}
+</div>`;
+}
+
+function openFcSetEditorAdmin(){openFcSetEditor(null);}
+function editFcSetAdmin(id){const s=store.getAllFlashcardSets().find(x=>x.id===id);if(s)openFcSetEditor(s);}
+function deleteFcSetAdmin(id){if(!confirm('Xóa bộ flashcard này?'))return;store.deleteFlashcardSet(id);renderPage();showToast('Đã xóa','info','🗑️');}
+
+// ===== BIND PAGE EVENTS =====
+function bindPageEvents(){
+  const cqBtn=document.getElementById('createQuizBtn');
+  if(cqBtn)cqBtn.onclick=()=>openQuizEditor(null);
+  const nnBtn=document.getElementById('newNoteBtn');
+  if(nnBtn)nnBtn.onclick=()=>openNoteEdit(null);
+  const cFcBtn=document.getElementById('createFcBtn');
+  if(cFcBtn)cFcBtn.onclick=()=>openFcSetEditor(null);
+  if(currentPage==='flashcards')setTimeout(initFlashcardsPlayer,50);
+}
+
+function updateHeaderCoins(){
+  const el=document.getElementById('headerCoins');
+  if(el){const u=store.getUserById(currentUser.id);if(u)el.textContent=u.coins;}
+  const sc=document.querySelector('.user-info .user-coins');
+  if(sc){const u=store.getUserById(currentUser.id);if(u)sc.innerHTML=`🪙 ${u.coins} coins`;}
+}
+
+// ===== INIT =====
+renderApp();
+</script>
+</body>
+</html>
